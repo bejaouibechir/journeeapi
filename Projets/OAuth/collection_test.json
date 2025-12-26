@@ -1,0 +1,403 @@
+{
+  "info": {
+    "name": "OAuth 2.0 Demo",
+    "description": "Collection pour tester le flow OAuth 2.0 Authorization Code",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "oauth_server",
+      "value": "http://localhost:5001"
+    },
+    {
+      "key": "resource_server",
+      "value": "http://localhost:5002"
+    },
+    {
+      "key": "client_id",
+      "value": "demo-client-id"
+    },
+    {
+      "key": "client_secret",
+      "value": "demo-client-secret"
+    },
+    {
+      "key": "redirect_uri",
+      "value": "http://localhost:5002/callback"
+    },
+    {
+      "key": "auth_code",
+      "value": ""
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. FLOW OAUTH - Authorization Code",
+      "item": [
+        {
+          "name": "ÉTAPE 1: Demande d'Autorisation (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{oauth_server}}/oauth/authorize?client_id={{client_id}}&redirect_uri={{redirect_uri}}&response_type=code&state=random-state",
+              "host": ["{{oauth_server}}"],
+              "path": ["oauth", "authorize"],
+              "query": [
+                {"key": "client_id", "value": "{{client_id}}"},
+                {"key": "redirect_uri", "value": "{{redirect_uri}}"},
+                {"key": "response_type", "value": "code"},
+                {"key": "state", "value": "random-state"}
+              ]
+            },
+            "description": "Demande d'autorisation initiale. Simule la redirection vers la page de login OAuth."
+          }
+        },
+        {
+          "name": "ÉTAPE 2: Login et Obtenir Code (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('auth_code', jsonData.code);",
+                  "    console.log('Code d\\'autorisation:', jsonData.code);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\",\n  \"client_id\": \"{{client_id}}\",\n  \"redirect_uri\": \"{{redirect_uri}}\",\n  \"state\": \"random-state\"\n}"
+            },
+            "url": {
+              "raw": "{{oauth_server}}/oauth/authorize",
+              "host": ["{{oauth_server}}"],
+              "path": ["oauth", "authorize"]
+            },
+            "description": "L'utilisateur s'authentifie et obtient un code d'autorisation."
+          }
+        },
+        {
+          "name": "ÉTAPE 3: Échanger Code contre Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('access_token', jsonData.access_token);",
+                  "    console.log('Access Token:', jsonData.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grant_type\": \"authorization_code\",\n  \"code\": \"{{auth_code}}\",\n  \"redirect_uri\": \"{{redirect_uri}}\",\n  \"client_id\": \"{{client_id}}\",\n  \"client_secret\": \"{{client_secret}}\"\n}"
+            },
+            "url": {
+              "raw": "{{oauth_server}}/oauth/token",
+              "host": ["{{oauth_server}}"],
+              "path": ["oauth", "token"]
+            },
+            "description": "Le client échange le code d'autorisation contre un access token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. LOGIN RAPIDE",
+      "item": [
+        {
+          "name": "Login Admin (ÉTAPES 2+3)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Étape 2: Obtenir le code",
+                  "var loginResponse = pm.response.json();",
+                  "var authCode = loginResponse.code;",
+                  "",
+                  "// Étape 3: Échanger contre un token",
+                  "pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('oauth_server') + '/oauth/token',",
+                  "    method: 'POST',",
+                  "    header: {'Content-Type': 'application/json'},",
+                  "    body: {",
+                  "        mode: 'raw',",
+                  "        raw: JSON.stringify({",
+                  "            grant_type: 'authorization_code',",
+                  "            code: authCode,",
+                  "            redirect_uri: pm.collectionVariables.get('redirect_uri'),",
+                  "            client_id: pm.collectionVariables.get('client_id'),",
+                  "            client_secret: pm.collectionVariables.get('client_secret')",
+                  "        })",
+                  "    }",
+                  "}, function(err, response) {",
+                  "    var tokenData = response.json();",
+                  "    pm.collectionVariables.set('access_token', tokenData.access_token);",
+                  "    console.log('✅ Access Token obtenu:', tokenData.access_token.substring(0, 20) + '...');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\",\n  \"client_id\": \"{{client_id}}\",\n  \"redirect_uri\": \"{{redirect_uri}}\"\n}"
+            },
+            "url": {
+              "raw": "{{oauth_server}}/oauth/authorize",
+              "host": ["{{oauth_server}}"],
+              "path": ["oauth", "authorize"]
+            },
+            "description": "Raccourci: Login + obtention automatique du token en un clic"
+          }
+        },
+        {
+          "name": "Login Moderator (ÉTAPES 2+3)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var loginResponse = pm.response.json();",
+                  "var authCode = loginResponse.code;",
+                  "pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('oauth_server') + '/oauth/token',",
+                  "    method: 'POST',",
+                  "    header: {'Content-Type': 'application/json'},",
+                  "    body: {",
+                  "        mode: 'raw',",
+                  "        raw: JSON.stringify({",
+                  "            grant_type: 'authorization_code',",
+                  "            code: authCode,",
+                  "            redirect_uri: pm.collectionVariables.get('redirect_uri'),",
+                  "            client_id: pm.collectionVariables.get('client_id'),",
+                  "            client_secret: pm.collectionVariables.get('client_secret')",
+                  "        })",
+                  "    }",
+                  "}, function(err, response) {",
+                  "    var tokenData = response.json();",
+                  "    pm.collectionVariables.set('access_token', tokenData.access_token);",
+                  "    console.log('✅ Access Token obtenu');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"moderator\",\n  \"password\": \"mod123\",\n  \"client_id\": \"{{client_id}}\",\n  \"redirect_uri\": \"{{redirect_uri}}\"\n}"
+            },
+            "url": {
+              "raw": "{{oauth_server}}/oauth/authorize",
+              "host": ["{{oauth_server}}"],
+              "path": ["oauth", "authorize"]
+            }
+          }
+        },
+        {
+          "name": "Login User (ÉTAPES 2+3)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var loginResponse = pm.response.json();",
+                  "var authCode = loginResponse.code;",
+                  "pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('oauth_server') + '/oauth/token',",
+                  "    method: 'POST',",
+                  "    header: {'Content-Type': 'application/json'},",
+                  "    body: {",
+                  "        mode: 'raw',",
+                  "        raw: JSON.stringify({",
+                  "            grant_type: 'authorization_code',",
+                  "            code: authCode,",
+                  "            redirect_uri: pm.collectionVariables.get('redirect_uri'),",
+                  "            client_id: pm.collectionVariables.get('client_id'),",
+                  "            client_secret: pm.collectionVariables.get('client_secret')",
+                  "        })",
+                  "    }",
+                  "}, function(err, response) {",
+                  "    var tokenData = response.json();",
+                  "    pm.collectionVariables.set('access_token', tokenData.access_token);",
+                  "    console.log('✅ Access Token obtenu');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"user\",\n  \"password\": \"user123\",\n  \"client_id\": \"{{client_id}}\",\n  \"redirect_uri\": \"{{redirect_uri}}\"\n}"
+            },
+            "url": {
+              "raw": "{{oauth_server}}/oauth/authorize",
+              "host": ["{{oauth_server}}"],
+              "path": ["oauth", "authorize"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. RESSOURCES PROTÉGÉES (ÉTAPES 4-5-6)",
+      "item": [
+        {
+          "name": "Ressource Publique ✅",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{resource_server}}/resources/public",
+              "host": ["{{resource_server}}"],
+              "path": ["resources", "public"]
+            },
+            "description": "Accessible par tous les utilisateurs authentifiés"
+          }
+        },
+        {
+          "name": "Ressource Modération (Moderator/Admin) ✅",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{resource_server}}/resources/moderate",
+              "host": ["{{resource_server}}"],
+              "path": ["resources", "moderate"]
+            }
+          }
+        },
+        {
+          "name": "Ressource Admin (Admin only) ✅",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{resource_server}}/resources/admin",
+              "host": ["{{resource_server}}"],
+              "path": ["resources", "admin"]
+            }
+          }
+        },
+        {
+          "name": "Liste Utilisateurs (Moderator/Admin) ✅",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{resource_server}}/users",
+              "host": ["{{resource_server}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Créer Ressource (Admin only) ✅",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]
+            },
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ma Ressource OAuth\",\n  \"description\": \"Créée via OAuth\"\n}"
+            },
+            "url": {
+              "raw": "{{resource_server}}/resources",
+              "host": ["{{resource_server}}"],
+              "path": ["resources"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. INTROSPECTION & DEBUG",
+      "item": [
+        {
+          "name": "Introspect Token",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{access_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{oauth_server}}/oauth/introspect",
+              "host": ["{{oauth_server}}"],
+              "path": ["oauth", "introspect"]
+            },
+            "description": "Vérifier les informations d'un token"
+          }
+        },
+        {
+          "name": "Debug: Tokens Actifs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{oauth_server}}/oauth/debug/tokens",
+              "host": ["{{oauth_server}}"],
+              "path": ["oauth", "debug", "tokens"]
+            },
+            "description": "⚠️ DÉMO UNIQUEMENT - Voir tous les tokens actifs"
+          }
+        },
+        {
+          "name": "Health Check Resource Server",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{resource_server}}/health",
+              "host": ["{{resource_server}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

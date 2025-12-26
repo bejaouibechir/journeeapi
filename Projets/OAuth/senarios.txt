@@ -1,0 +1,129 @@
+================================================================================
+SCÉNARIO 1 : FLOW OAUTH COMPLET
+================================================================================
+
+Objectif : Montrer le flow OAuth de bout en bout avec succès
+
+Durée : 5 minutes
+
+--------------------------------------------------------------------------------
+
+ÉTAPE 1 : Login Admin (ÉTAPES 2+3)
+
+Section : 2. LOGIN RAPIDE
+Requête : Login Admin (ÉTAPES 2+3)
+Action : Cliquez sur Send
+Résultat : Token automatiquement sauvegardé
+
+
+ÉTAPE 2 : Ressource Publique
+
+Section : 3. RESSOURCES PROTÉGÉES (ÉTAPES 4-5-6)
+Requête : Ressource Publique
+Configuration : Rien à faire (token déjà configuré)
+Résultat : 200 OK - Ressource accessible
+
+
+ÉTAPE 3 : Ressource Admin (Admin only)
+
+Section : 3. RESSOURCES PROTÉGÉES (ÉTAPES 4-5-6)
+Requête : Ressource Admin (Admin only)
+Résultat : 200 OK - Admin peut accéder
+
+
+ÉTAPE 4 : Introspect Token
+
+Section : 4. INTROSPECTION & DEBUG
+Requête : Introspect Token
+Résultat : Voir détails du token
+          (username: admin, role: admin, active: true)
+
+
+================================================================================
+SCÉNARIO 2 : RESTRICTIONS D'ACCÈS
+================================================================================
+
+Objectif : Montrer qu'un USER ne peut PAS accéder aux ressources ADMIN
+
+Durée : 3 minutes
+
+--------------------------------------------------------------------------------
+
+ÉTAPE 1 : Login User (ÉTAPES 2+3)
+
+Section : 2. LOGIN RAPIDE
+Requête : Login User (ÉTAPES 2+3)
+Résultat : Token USER sauvegardé
+
+
+ÉTAPE 2 : Ressource Publique
+
+Requête : Ressource Publique
+Résultat : 200 OK - User peut accéder (normal)
+
+
+ÉTAPE 3 : Ressource Admin (Admin only)
+
+Requête : Ressource Admin (Admin only)
+Résultat : 403 FORBIDDEN - Accès refusé
+Message : "Accès refusé. Rôles autorisés: admin"
+
+
+================================================================================
+DÉMO ULTRA-RAPIDE (2 MINUTES)
+================================================================================
+
+1. Login Admin
+   Token obtenu
+
+2. Ressource Admin
+   200 OK avec role=admin
+
+3. Login User
+   Token USER obtenu
+
+4. Ressource Admin
+   403 Forbidden - ACCÈS REFUSÉ
+
+
+================================================================================
+POINTS CLÉS À MENTIONNER
+================================================================================
+
+Le token est vérifié à CHAQUE requête
+Pas stocké côté client
+
+Deux serveurs séparés
+OAuth (5001) vérifie, Resources (5002) sert
+
+Révocation facile
+Supprimez le token, il devient invalide instantanément
+
+Standard OAuth 2.0
+Même flow que Google, GitHub, etc.
+
+
+================================================================================
+RÉSUMÉ DU FLOW COMPLET
+================================================================================
+
+1. LOGIN (POST /oauth/authorize)
+   Obtenir CODE d'autorisation
+   Échanger CODE contre ACCESS TOKEN
+   Token sauvegardé
+
+2. ACCÈS RESSOURCE PUBLIQUE (GET /resources/public)
+   Header: Authorization: Bearer <token>
+   Accès autorisé (tous les rôles)
+
+3. ACCÈS RESSOURCE ADMIN (GET /resources/admin)
+   Header: Authorization: Bearer <token admin>
+   Accès autorisé (role=admin)
+
+4. ACCÈS RESSOURCE ADMIN avec token USER
+   Header: Authorization: Bearer <token user>
+   403 Forbidden (role insuffisant)
+
+5. INTROSPECTION (POST /oauth/introspect)
+   Vérifier les détails du token
+   Token valide, infos utilisateur

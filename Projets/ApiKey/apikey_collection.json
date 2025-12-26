@@ -1,0 +1,406 @@
+{
+  "info": {
+    "name": "API Key Demo",
+    "description": "Collection pour tester l'authentification par API Key",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "admin_key",
+      "value": "admin-demo-key-2024"
+    },
+    {
+      "key": "moderator_key",
+      "value": "moderator-demo-key-2024"
+    },
+    {
+      "key": "user_key",
+      "value": "user-demo-key-2024"
+    },
+    {
+      "key": "readonly_key",
+      "value": "readonly-demo-key-2024"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. RESSOURCES PUBLIQUES (Toutes clés)",
+      "item": [
+        {
+          "name": "Ressource Publique (Admin Key)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{admin_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/public",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources", "public"]
+            }
+          }
+        },
+        {
+          "name": "Ressource Publique (User Key)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{user_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/public",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources", "public"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. RESSOURCES MODÉRATION (Moderator, Admin)",
+      "item": [
+        {
+          "name": "Ressource Modération (Admin Key) OK",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{admin_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/moderate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources", "moderate"]
+            }
+          }
+        },
+        {
+          "name": "Ressource Modération (Moderator Key) OK",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{moderator_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/moderate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources", "moderate"]
+            }
+          }
+        },
+        {
+          "name": "Ressource Modération (User Key) REFUSE",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{user_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/moderate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources", "moderate"]
+            }
+          }
+        },
+        {
+          "name": "Liste Utilisateurs (Admin Key) OK",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{admin_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users"]
+            }
+          }
+        },
+        {
+          "name": "Liste Utilisateurs (User Key) REFUSE",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{user_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. RESSOURCES ADMIN (Admin uniquement)",
+      "item": [
+        {
+          "name": "Ressource Admin (Admin Key) OK",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{admin_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/admin",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources", "admin"]
+            }
+          }
+        },
+        {
+          "name": "Ressource Admin (Moderator Key) REFUSE",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{moderator_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/admin",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources", "admin"]
+            }
+          }
+        },
+        {
+          "name": "Ressource Admin (User Key) REFUSE",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{user_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/admin",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources", "admin"]
+            }
+          }
+        },
+        {
+          "name": "Créer Ressource (Admin Key) OK",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{admin_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ressource API Key\",\n  \"description\": \"Créée avec API Key\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/resources",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources"]
+            }
+          }
+        },
+        {
+          "name": "Créer Ressource (User Key) REFUSE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{user_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tentative User\",\n  \"description\": \"Ne devrait pas fonctionner\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/resources",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. GESTION API KEYS (Admin uniquement)",
+      "item": [
+        {
+          "name": "Liste toutes les API Keys",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{admin_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/keys",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "keys"]
+            }
+          }
+        },
+        {
+          "name": "Générer nouvelle API Key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{admin_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key_name\": \"Test API Key\",\n  \"user_id\": 1,\n  \"permission_level\": \"user\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/keys/generate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "keys", "generate"]
+            }
+          }
+        },
+        {
+          "name": "Révoquer API Key (ID 5)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{admin_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/keys/5/revoke",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "keys", "5", "revoke"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. CAS D'ERREUR",
+      "item": [
+        {
+          "name": "Sans API Key (401)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/public",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources", "public"]
+            }
+          }
+        },
+        {
+          "name": "API Key Invalide (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "invalid-key-123",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/public",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources", "public"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. INFORMATIONS",
+      "item": [
+        {
+          "name": "Home (Info API)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
